@@ -8,12 +8,14 @@
 <title>I Killed the Summoned 'Hero' | Elyndra</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="cinematic.css">
+<link rel="stylesheet" href="soundtrack.css">
 <script defer src="assets/characters/manifest.js"></script>
 <script defer src="atmosphere.js"></script>
 <script defer src="regression.js"></script>
 <script defer src="cinematic.js"></script>
 <script defer src="lore.js"></script>
 <script defer src="site.js"></script>
+<script defer src="soundtrack.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -37,7 +39,20 @@
 <header>
 <a class="brand" href="#home"><span aria-hidden="true">✧</span>ELYNDRA <small>THE SECOND TIMELINE</small></a>
 <nav aria-label="Chronicles"><a href="#home">Home</a><a href="#world">World</a><a href="#history">History</a><a href="#aevaryn">Aevaryn</a><a href="#inscriptions">Inscriptions</a><a href="#characters">Characters</a><a href="#reclamation">Reclamation</a></nav>
-<div class="controls" aria-label="Visual settings"><button id="motion" type="button" aria-pressed="true">Motion on</button><button id="quality" type="button" aria-pressed="true">FX high</button></div>
+<div class="controls" aria-label="Visual settings"><button id="motion" type="button" aria-pressed="true">Motion on</button><button id="quality" type="button" aria-pressed="true">FX high</button><div id="soundtrack" class="soundtrack" data-playing="false" data-open="false">
+  <div class="soundtrack-mini">
+    <button type="button" id="music-toggle" class="music-icon" aria-label="Play soundtrack" title="Play soundtrack"><span class="music-play"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 11 7-11 7Z" fill="currentColor" stroke="none"/></svg></span><span class="music-pause"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14m8-14v14" stroke-width="2.5"/></svg></span></button>
+    <button type="button" id="music-expand" class="music-expand" aria-label="Soundtrack settings" title="Soundtrack settings" aria-expanded="false" aria-controls="music-panel"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18V5l10-2v13M10 6l10-2"/><ellipse cx="6.5" cy="18" rx="3.5" ry="2.5"/><ellipse cx="16.5" cy="16" rx="3.5" ry="2.5"/></svg><span class="music-chevron"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m7 10 5 5 5-5"/></svg></span></button>
+  </div>
+  <section class="music-panel" id="music-panel" aria-label="Soundtrack controls" hidden>
+    <div class="music-heading"><div class="music-seal" aria-hidden="true"><svg viewBox="0 0 64 64" width="48" height="48"><g fill="none" stroke="currentColor" stroke-width=".8"><circle cx="32" cy="32" r="28"/><circle cx="32" cy="32" r="23" stroke-dasharray="2 3"/><path d="M32 9 52 44H12ZM32 55 12 20h40Z"/><path d="m32 19 4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="currentColor" fill-opacity=".16"/></g></svg></div><div><div class="music-kicker">ELYNDRA / ORIGINAL SCORE</div><strong>The Weight of Tomorrow</strong><span class="music-subtitle">Main theme &middot; Instrumental</span></div><button type="button" id="music-close" class="music-close" aria-label="Collapse soundtrack">×</button></div>
+    <label class="sr-only" for="music-seek">Playback position</label><input class="music-range" id="music-seek" type="range" min="0" max="218.832" value="0" step=".1" disabled>
+    <div class="music-time"><span id="music-elapsed">0:00</span><span id="music-duration">3:39</span></div>
+    <div class="music-buttons"><button type="button" id="music-restart" class="music-icon" aria-label="Restart track" title="Restart track"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button><button type="button" id="music-panel-play" class="music-icon music-main-play" aria-label="Play soundtrack" title="Play soundtrack"><span class="music-play"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 11 7-11 7Z" fill="currentColor" stroke="none"/></svg></span><span class="music-pause"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14m8-14v14" stroke-width="2.5"/></svg></span></button><button type="button" id="music-loop" class="music-icon" aria-label="Repeat track" aria-pressed="true" title="Repeat track"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4M21 6H7a4 4 0 0 0-4 4m4 12-4-4 4-4m-4 4h14a4 4 0 0 0 4-4"/></svg></button><span class="music-volume-icon" aria-hidden="true"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9a4 4 0 0 1 0 6 M19 6a8 8 0 0 1 0 12"/></svg></span><label class="sr-only" for="music-volume">Soundtrack volume</label><input id="music-volume" class="music-range" type="range" min="0" max="100" value="30" step="1"><span id="music-volume-value">30%</span></div>
+    <p id="music-status" class="music-status" role="status" aria-live="polite">Press play to listen.</p>
+  </section>
+  <audio id="elyndra-audio" preload="none" loop data-src="assets/audio/the-weight-of-tomorrow.mp3"></audio>
+</div></div>
 </header>
 <div class="progress" aria-hidden="true"></div>
 <main id="main" tabindex="-1"></main>
