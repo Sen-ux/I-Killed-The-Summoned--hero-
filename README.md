@@ -20,3 +20,6 @@ Add public, spoiler-safe WebP images to `assets/characters/` and list their exac
 
 ## Public content
 No AI-only revelations, unrevealed motives, or confidential original-timeline dossiers belong in this public source. The archive is a public companion, not the full private story bible. Illustrative enhancement percentages are not a fixed power table or a character creation system.
+
+## Atmospheric rendering upgrade
+`atmosphere.js` renders original three-dimensional procedural environments using WebGL ray marching: stone geometry, woodland, city towers, ancient ruins, vaulted interiors and archival shelves. A distance-based fog model, procedural materials, lighting, shadows and filmic colour grading replace the flat look of the previous illustrated backgrounds. It reuses one GPU canvas and uses capped render resolution and cadence; Balanced uses a smaller budget and fewer ray steps. When WebGL is unavailable or fails, the existing SVG background remains visible. No external assets are required. Particle effects use softened sprites and depth variation, with wind drift, ballistic click sparks and subdued bloom. The scene is stylised procedural 3D, not photographic concept art.
