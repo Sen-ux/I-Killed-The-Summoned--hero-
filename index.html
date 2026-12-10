@@ -1,3 +1,44 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#100e17"><title>I Killed the Summoned 'Hero' | Elyndra</title><link rel="stylesheet" href="style.css"><script defer src="site.js"></script></head>
-<body><a class="skip" href="#main">Skip to content</a><canvas id="ambient" aria-hidden="true"></canvas><div id="intro" hidden><div class="sigil" aria-hidden="true"><i></i><i></i><b>✧</b></div><p id="intro-line">The world was saved.</p><button id="skip-intro">Skip prologue</button></div><header><a class="brand" href="#home"><span>✧</span> ELYNDRA <small>THE SECOND TIMELINE</small></a><nav aria-label="Chronicles"><a href="#home">Home</a><a href="#world">World</a><a href="#history">History</a><a href="#aevaryn">Aevaryn</a><a href="#inscriptions">Inscriptions</a><a href="#characters">Characters</a><a href="#reclamation">Reclamation</a></nav><button id="motion" aria-pressed="false">Motion</button></header><div class="progress" aria-hidden="true"></div><main id="main" tabindex="-1"></main><footer><span>ELYNDRA / CHRONICLES OF THE SECOND TIMELINE</span><a href="https://www.isekaizero.ai/" target="_blank" rel="noopener">ISEKAI ZERO ↗</a><button id="replay">Replay prologue</button></footer><dialog id="profile"><form method="dialog"><button class="close" aria-label="Close profile">×</button></form><div id="profile-body"></div></dialog><noscript>This interactive archive requires JavaScript.</noscript></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100e17">
+<meta name="description" content="An interactive chronicle of Elyndra, the Aevaryn, and the second timeline.">
+<title>I Killed the Summoned 'Hero' | Elyndra</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="cinematic.css">
+<script defer src="assets/characters/manifest.js"></script>
+<script defer src="cinematic.js"></script>
+<script defer src="lore.js"></script>
+<script defer src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<canvas id="ambient" aria-hidden="true"></canvas>
+<canvas id="interaction-fx" aria-hidden="true"></canvas>
+<div id="cursor-orbit" aria-hidden="true"></div>
+<div id="route-curtain" aria-hidden="true" data-active="false"><div class="curtain-orbit">✧</div><span class="curtain-label">Chronicle</span></div>
+<div id="intro" role="dialog" aria-modal="true" aria-label="Opening cinematic" hidden>
+<div id="intro-scene" aria-hidden="true"></div>
+<canvas id="time-tunnel" aria-hidden="true"></canvas>
+<div id="bloodmark" aria-hidden="true"></div>
+<div class="intro-rebirth" aria-hidden="true"></div>
+<div class="intro-vignette" aria-hidden="true"></div>
+<div class="intro-top"><strong>ELYNDRA / CHRONICLE 00</strong><span>THE REGRESSION</span></div>
+<div class="intro-caption"><small id="intro-sub">Timeline I / The final victory</small><p id="intro-line" aria-live="polite">The world was saved.</p></div>
+<span class="intro-hint">An illustrated prologue • brief stylised blood effect</span>
+<button id="skip-intro" type="button">Skip prologue [Esc]</button>
+<div id="intro-progress" class="intro-progress" aria-hidden="true"></div>
+</div>
+<header>
+<a class="brand" href="#home"><span aria-hidden="true">✧</span>ELYNDRA <small>THE SECOND TIMELINE</small></a>
+<nav aria-label="Chronicles"><a href="#home">Home</a><a href="#world">World</a><a href="#history">History</a><a href="#aevaryn">Aevaryn</a><a href="#inscriptions">Inscriptions</a><a href="#characters">Characters</a><a href="#reclamation">Reclamation</a></nav>
+<div class="controls" aria-label="Visual settings"><button id="motion" type="button" aria-pressed="true">Motion on</button><button id="quality" type="button" aria-pressed="true">FX high</button></div>
+</header>
+<div class="progress" aria-hidden="true"></div>
+<main id="main" tabindex="-1"></main>
+<footer><span>ELYNDRA / CHRONICLES OF THE SECOND TIMELINE</span><a href="https://www.isekaizero.ai/" target="_blank" rel="noopener">ISEKAI ZERO ↗</a><button id="replay" type="button">Replay prologue</button><span id="replay-note" role="status"></span></footer>
+<dialog id="profile" aria-labelledby="profile-title"><form method="dialog"><button class="close" aria-label="Close profile">×</button></form><div id="profile-body"></div></dialog>
+<noscript>This interactive archive requires JavaScript.</noscript>
+</body></html>

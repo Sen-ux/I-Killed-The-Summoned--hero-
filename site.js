@@ -1,6 +1,6 @@
 'use strict';
 const $=s=>document.querySelector(s);
-const glyph=()=>'<div class="sigil" aria-hidden="true"><div class="orb"></div><i></i><i></i><b>✧</b></div>';
+const glyph=()=>window.ElyndraFX.seal('Aevric chronicle');
 const head=(n,t,d)=>'<div class="section-head"><p class="eyebrow">'+n+'</p><h1>'+t+'</h1><p>'+d+'</p></div>';
 const card=(n,t,d)=>'<article class="card"><span class="number">'+n+'</span><h3>'+t+'</h3><p>'+d+'</p></article>';
 const groups=['Principal figures','Royal household','Adventurers & companions','Independent figures','Hostile figures','Guild personnel','Merchants & civilians'];
@@ -50,23 +50,71 @@ inscriptions:()=>head('04 / Ancient magic','The Fourfold Inscription','Power thr
 characters:()=>head('05 / People of Elyndra','Character archive','Meet the inhabitants of a world whose future is no longer written.')+'<div class="tools"><input id="search" type="search" placeholder="Search names or roles…" aria-label="Search characters"><select id="group" aria-label="Filter character group"><option value="">All characters</option>'+groups.map((g,i)=>'<option value="'+i+'">'+g+'</option>').join('')+'</select></div><p id="count" aria-live="polite"></p><div id="roster" class="grid character-grid"></div>',
 reclamation:()=>head('06 / The approaching calamity','The Reclamation','Not a simple invasion. A campaign to dismantle the foundations of modern civilisation.')+'<div class="grid">'+card('SOVEREIGN','Vaereth','The Vengeance seeks to return Elyndra to an earlier state, regardless of the cost.')+card('FACTION','Covenant of Ash','A gathering of individuals with different grievances, ambitions and ideologies.')+card('UNCERTAIN FUTURE','History can diverge','Some who might become enemies may instead become allies. Others will pursue destruction regardless.')+'</div><div class="notice">The archive deliberately leaves unrevealed motives and future events to the story itself.</div>'
 };
-let current='',routeToken=0,paused=false, introTimers=[];
+
+const FX=window.ElyndraFX,Lore=window.ElyndraLore;
+let current='',pending='',routeToken=0,paused=false,traceTimer=0,profileTrigger=null;
 const pref=matchMedia('(prefers-reduced-motion: reduce)');
-function readStore(k){try{return sessionStorage.getItem(k)}catch{return null}}
-function writeStore(k,v){try{sessionStorage.setItem(k,v)}catch{}}
+function readStore(k){try{return localStorage.getItem(k)}catch{return null}}
+function writeStore(k,v){try{localStorage.setItem(k,v)}catch{}}
+function seen(){try{return sessionStorage.getItem('elyndra-intro-v2')}catch{return false}}
 function motion(){return paused||pref.matches}
-function updateMotion(){document.body.dataset.motion=motion()?'off':'on';$('#motion').textContent=motion()?'Motion off':'Motion on';$('#motion').setAttribute('aria-pressed',String(motion()));if(motion())endIntro()}
-$('#motion').addEventListener('click',()=>{paused=!paused;writeStore('elyndra-motion',paused?'off':'on');updateMotion()});paused=readStore('elyndra-motion')==='off';pref.addEventListener('change',updateMotion);
-function renderRoster(){const q=$('#search').value.trim().toLowerCase(),g=$('#group').value;const found=people.map((p,i)=>({p,i})).filter(({p})=>(g===''||p[2]===Number(g))&&(p[0]+' '+p[1]+' '+p[4]).toLowerCase().includes(q));$('#count').textContent=found.length+' records';$('#roster').innerHTML=found.map(({p,i})=>'<button class="card character" data-person="'+i+'" style="--glow:'+p[3]+'88"><span class="crest" aria-hidden="true">'+['✧','♜','◇','✦','◈','⊕','❖'][p[2]]+'</span><span><strong>'+p[0]+'</strong><small>'+p[1]+'</small></span></button>').join('');if(!found.length)$('#roster').textContent='No matching records.'}
-function initPage(){if(current==='characters'){$('#search').addEventListener('input',renderRoster);$('#group').addEventListener('change',renderRoster);renderRoster()}if(current==='inscriptions'){$('#scenario').addEventListener('change',e=>{const n=Number(e.target.value);$('#boost').textContent='+'+n+'% power';$('.meter i').style.width=n/10+'%';$('#boost-note').textContent=n?'Illustrative output: '+(1+n/100)+'× unenhanced output. No guaranteed victory.':'The covenant remains dormant.'})}}
-function route(){let key=location.hash.slice(1)||'home';if(key==='main'){ $('#main').focus();return }if(!Object.hasOwn(pages,key))key='home';if(key===current)return;const token=++routeToken;const apply=()=>{if(token!==routeToken)return;current=key;document.body.dataset.page=key;$('#main').innerHTML='<div class="page">'+pages[key]()+'</div>';document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0);initPage();if(readStore('elyndra-intro'))$('#main').focus({preventScroll:true})};if(current&&!motion()&&$('.page')){$('.page').classList.add('leaving');setTimeout(apply,220)}else apply()}
-window.addEventListener('hashchange',route);
-document.addEventListener('click',e=>{const target=e.target.closest('[data-person]');if(target){const p=people[Number(target.dataset.person)];if(p){$('#profile-body').innerHTML='<p class="eyebrow">'+groups[p[2]]+'</p><h2>'+p[0]+'</h2><h3>'+p[1]+'</h3><p>'+p[4]+'</p>';$('#profile').showModal()}}if(!motion()&&e.detail>0&&e.target.closest('a,button')){for(let i=0;i<6;i++){const s=document.createElement('span');s.className='spark';s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';const a=i*Math.PI/3;s.style.setProperty('--dx',Math.cos(a)*38+'px');s.style.setProperty('--dy',Math.sin(a)*38+'px');document.body.append(s);setTimeout(()=>s.remove(),600)}}});
-function endIntro(){introTimers.forEach(clearTimeout);introTimers=[];$('#intro').hidden=true;$('#intro').style.opacity='';document.body.style.overflow='';writeStore('elyndra-intro','seen')}
-function startIntro(){if(motion())return;introTimers.forEach(clearTimeout);$('#intro').hidden=false;$('#intro').style.opacity='1';document.body.style.overflow='hidden';$('#skip-intro').focus();const lines=['The world was saved.','Yet everything had been lost.','Then time returned.','The Hero has fallen.'];$('#intro-line').textContent=lines[0];for(let i=1;i<lines.length;i++)introTimers.push(setTimeout(()=>{$('#intro-line').textContent=lines[i]},i*1250));introTimers.push(setTimeout(()=>{$('#intro').style.opacity='0'},5000));introTimers.push(setTimeout(()=>{endIntro();$('#main').focus()},5700))}
-$('#skip-intro').addEventListener('click',()=>{endIntro();$('#main').focus()});$('#replay').addEventListener('click',startIntro);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#intro').hidden)endIntro()});window.addEventListener('scroll',()=>{$('.progress').style.width=(100*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))+'%'},{passive:true});
-const canvas=$('#ambient'),ctx=canvas.getContext('2d');let particles=[],w,h;
-function resize(){w=innerWidth;h=innerHeight;const d=Math.min(devicePixelRatio||1,2);canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);particles=Array.from({length:Math.min(65,Math.floor(w/16))},()=>({x:Math.random()*w,y:Math.random()*h,r:.4+Math.random()*1.5,v:.15+Math.random()*.35,phase:Math.random()*6}))}
-window.addEventListener('resize',resize);resize();
-let last=0;function draw(t){requestAnimationFrame(draw);if(t-last<32)return;last=t;ctx.clearRect(0,0,w,h);if(motion()||document.hidden)return;const color=({world:'143,173,126',history:'207,147,91',aevaryn:'197,164,226',inscriptions:'221,184,105',characters:'152,178,210',reclamation:'141,97,205'})[current]||'206,173,107';const glow=ctx.createRadialGradient(w*.75,h*.3,0,w*.75,h*.3,Math.max(w,h)*.7);glow.addColorStop(0,'rgba('+color+',.08)');glow.addColorStop(1,'transparent');ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);for(const p of particles){p.y-=p.v;p.x+=Math.sin(t/1800+p.phase)*.22;if(p.y<0){p.y=h;p.x=Math.random()*w}ctx.fillStyle='rgba('+color+','+(.18+.25*(1+Math.sin(t/1600+p.phase))/2)+')';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}}
-route();updateMotion();requestAnimationFrame(draw);if(!readStore('elyndra-intro')&&!motion())startIntro();
+function updateMotion(){
+ FX.setMotion(motion());$('#motion').textContent=motion()?'Motion off':'Motion on';$('#motion').setAttribute('aria-pressed',String(!motion()));$('#motion').title=pref.matches?'System reduced-motion preference enabled':'Toggle decorative motion';
+ if(motion()&&pending){pending='';route(true)}
+}
+paused=readStore('elyndra-motion-v2')==='off';
+let quality=readStore('elyndra-quality')||(matchMedia('(pointer:coarse)').matches?'balanced':'high');
+if(!['high','balanced'].includes(quality))quality='high';
+function applyQuality(){FX.setQuality(quality);$('#quality').textContent=quality==='high'?'FX high':'FX balanced';$('#quality').setAttribute('aria-pressed',String(quality==='high'));$('#quality').title='Switch between high and balanced rendering quality'}
+$('#motion').addEventListener('click',()=>{paused=!paused;writeStore('elyndra-motion-v2',paused?'off':'on');updateMotion()});
+$('#quality').addEventListener('click',()=>{quality=quality==='high'?'balanced':'high';writeStore('elyndra-quality',quality);applyQuality()});
+pref.addEventListener('change',updateMotion);
+const iconList=['✧','♜','◇','✦','◈','⊕','❖'];
+function photoPath(p){return 'assets/characters/'+p[0].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')+'.webp'}
+function portrait(p,css){return '<span class="'+css+'" aria-hidden="true" style="--glow:'+p[3]+'88">'+iconList[p[2]]+'<img hidden loading="lazy" decoding="async" alt="" data-portrait="'+photoPath(p)+'"></span>'}
+function loadPortraits(scope){scope.querySelectorAll('img[data-portrait]').forEach(img=>{img.addEventListener('load',()=>img.hidden=false,{once:true});img.addEventListener('error',()=>img.remove(),{once:true});img.src=img.dataset.portrait})}
+function renderRoster(){
+ const q=$('#search').value.trim().toLowerCase(),g=$('#group').value;
+ const found=people.map((p,i)=>({p,i})).filter(({p,i})=>(g===''||p[2]===Number(g))&&(p.slice(0,2).join(' ')+' '+p[4]+' '+(Lore.records[i]||[]).slice(0,4).join(' ')).toLowerCase().includes(q));
+ $('#count').textContent=found.length+' of '+people.length+' records';
+ $('#roster').innerHTML=found.map(({p,i},j)=>'<button class="card character" data-person="'+i+'" style="--glow:'+p[3]+'88;--delay:'+Math.min(j,10)*30+'ms">'+portrait(p,'crest')+'<span><span class="record-no">RECORD '+String(i+1).padStart(2,'0')+'</span><strong>'+p[0]+'</strong><small>'+p[1]+'</small></span></button>').join('');
+ if(!found.length)$('#roster').textContent='No matching records.';
+ // Artwork can be enabled per record through assets/characters/manifest.js. No 404s for unillustrated records.
+ loadAvailablePortraits($('#roster'));
+}
+function loadAvailablePortraits(scope){const a=window.ELYNDRA_PORTRAITS||[];scope.querySelectorAll('img[data-portrait]').forEach(img=>{if(!a.includes(img.dataset.portrait))img.remove()});loadPortraits(scope)}
+function openProfile(i,trigger){
+ const p=people[i],r=Lore.records[i];if(!p||!r)return;
+ const dlg=$('#profile');profileTrigger=trigger;dlg.style.setProperty('--profile-accent',p[3]);dlg.style.setProperty('--profile-glow',p[3]+'45');
+ $('#profile-body').innerHTML='<p class="eyebrow">ARCHIVE / '+String(i+1).padStart(2,'0')+' / '+groups[p[2]]+'</p><div class="profile-hero">'+portrait(p,'profile-crest')+'<div><h2 id="profile-title">'+p[0]+'</h2><p>'+p[1]+'</p><div class="profile-meta"><span>'+r[0]+'</span><span>'+r[1]+'</span></div></div></div><p>'+p[4]+'</p><section class="profile-section"><h3>Disposition & background</h3><p>'+r[3]+'</p></section><section class="profile-section"><h3>Abilities & specialisation</h3><p>'+r[2]+'</p></section><section class="profile-section"><h3>Visual identity</h3><p>'+r[4]+'</p><div class="profile-colors" aria-label="Character colour palette">'+r[5].map(c=>'<i title="'+c+'" style="background:'+c+'"></i>').join('')+'</div></section><p class="small-note" style="margin-top:1.5rem">Public archive entry. Unrevealed history and future events remain part of the story.</p>';
+ loadAvailablePortraits(dlg);if(!dlg.open)dlg.showModal();
+}
+$('#profile').addEventListener('close',()=>{if(profileTrigger&&profileTrigger.isConnected)profileTrigger.focus({preventScroll:true});profileTrigger=null});
+$('#profile').addEventListener('click',e=>{if(e.target===$('#profile')){const b=$('#profile').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('#profile').close()}});
+function initPage(){
+ if(current==='characters'){$('#search').addEventListener('input',renderRoster);$('#group').addEventListener('change',renderRoster);renderRoster()}
+ if(current==='inscriptions'){
+  const scenario=$('#scenario');scenario.addEventListener('change',e=>{const n=Number(e.target.value);$('#boost').textContent='+'+n+'% power';$('.meter i').style.width=n/10+'%';$('#boost-note').textContent=n?'Illustrative output: '+(1+n/100)+'× unenhanced output. No guaranteed victory.':'The covenant remains dormant.'});
+  $('#trace-button').addEventListener('click',()=>{clearTimeout(traceTimer);const seal=$('#trace-seal'),status=$('#trace-status'),button=$('#trace-button');if(!seal||!status)return;seal.dataset.stage='idle';void seal.offsetWidth;seal.dataset.stage='tracing';status.textContent='Inscribing…';button.disabled=true;traceTimer=setTimeout(()=>{if(!seal.isConnected)return;seal.dataset.stage='sealed';status.textContent='Bound to the soul — invisible';button.disabled=false;button.textContent='Replay demonstration'},motion()?0:1250)});
+ }
+}
+function updateProgress(){$('.progress').style.width=(100*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))+'%'}
+function route(instant=false){
+ let key=location.hash.slice(1)||'home';if(key==='main'){$('#main').focus();return}if(!Object.prototype.hasOwnProperty.call(pages,key))key='home';
+ if(key===current){if(pending){++routeToken;pending='';FX.clearCurtain()}return}
+ if(key===pending&&!instant)return;
+ const token=++routeToken;pending=key;
+ const apply=()=>{if(token!==routeToken)return;clearTimeout(traceTimer);pending='';current=key;if($('#profile').open)$('#profile').close();document.body.dataset.page=key;
+  $('#main').innerHTML='<div class="page">'+pages[key]()+Lore.extras[key]()+'</div>';
+  document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  document.title=({'home':"I Killed the Summoned ‘Hero’",'world':'Elyndra','history':'Forgotten History','aevaryn':'The Aevaryn','inscriptions':'Aevric Inscriptions','characters':'Character Archive','reclamation':'The Reclamation'})[key]+' | Elyndra';
+  window.scrollTo(0,0);updateProgress();initPage();FX.pageChanged(key);if(seen()&&!FX.isPlaying())$('#main').focus({preventScroll:true})
+ };
+ if(current&&!instant&&!motion())FX.transition(key,apply);else{FX.clearCurtain();apply()}
+}
+window.addEventListener('hashchange',()=>route());window.addEventListener('scroll',updateProgress,{passive:true});
+document.addEventListener('click',e=>{const target=e.target.closest('[data-person]');if(target)openProfile(Number(target.dataset.person),target)});
+$('#skip-intro').addEventListener('click',()=>FX.stopIntro());
+$('#replay').addEventListener('click',()=>{if(motion()){ $('#replay-note').textContent='The prologue is disabled while reduced motion is enabled.';return }$('#replay-note').textContent='';FX.playIntro()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FX.isPlaying()){e.preventDefault();FX.stopIntro()}});
+FX.init();applyQuality();updateMotion();route(true);if(!seen()&&!motion())FX.playIntro();

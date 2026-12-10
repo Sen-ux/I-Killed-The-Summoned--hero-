@@ -1,13 +1,22 @@
-# I Killed the Summoned 'Hero'
+# I Killed the Summoned 'Hero' — Elyndra, cinematic chronicle
 
-An atmospheric, spoiler-conscious companion website for the ISEKAI ZERO dark-fantasy regression story set in Elyndra.
+A static, spoiler-conscious companion website for the dark-fantasy regression story. No dependencies or build step are required.
 
-## Run locally
+## Run
+Run `python -m http.server 8000` in the repository root, then open http://localhost:8000/. GitHub Pages can serve the root of main. If publishing is not already configured, choose Settings → Pages → Deploy from a branch → main → / (root).
 
-This is a static HTML/CSS/JavaScript site; no dependencies or build step are required. Once the site files are present, run `python -m http.server 8000` from the repository root and visit `http://localhost:8000/`.
+## Visual experience
+- Original illustrated cathedral opening, accelerated perspective zoom and reverse-time tunnel, stylised blood impact, summoning seal and final reveal. About 9.7 seconds. Skip with Escape or the button; replay from footer. Once per browser session by default.
+- Procedural perspective-projected geometry and Canvas 2D particles, CSS perspective parallax and detailed SVG magical seals (not a WebGL scene or photorealistic 3D).
+- Seven themed routes, route-specific curtain material and ambient particles, clickable character archive, colour palettes, interactive inscription engraving and scaling demonstrations.
+- Fine-pointer custom cursor, click ripples, hovering light and tilt. System reduced motion is honoured; user motion and quality settings persist locally. Balanced reduces particle count and render scale, and is default on touch devices.
+- No external font, script, graphics or audio downloads.
 
-## Publishing
+## Files
+`style.css` is the base stylesheet; `cinematic.css` is the cinematic layer. `cinematic.js` renders the opening and procedural effects. `lore.js` holds public lore and detailed character records in the same order as the character roster in `site.js`. Keep these aligned when editing. `site.js` owns navigation, filtering, profile dialogs and the interactive demonstrations.
 
-GitHub Pages can serve the site directly from the root of the `main` branch. In the repository, open **Settings → Pages → Build and deployment**, select **Deploy from a branch**, then select `main` and `/ (root)` and save. The repository is public: do not commit AI-only lore, secret character variants, or unrevealed plot twists to it, even if they would be hidden in the interface.
+## Character portraits
+Add public, spoiler-safe WebP images to `assets/characters/` and list their exact relative paths in `assets/characters/manifest.js` (e.g. `assets/characters/atheira.webp`). Filenames use lower-case hyphenated character names. Unlisted or failed portraits use the symbolic crest. Keep confidential character variants out of this public repository; a client-side hiding mechanism is not secrecy.
 
-The first release uses original procedural sigils and gradients until final character and environment illustrations are ready. All canon character portraits can be added later without changing the underlying design.
+## Public content
+No AI-only revelations, unrevealed motives, or confidential original-timeline dossiers belong in this public source. The archive is a public companion, not the full private story bible. Illustrative enhancement percentages are not a fixed power table or a character creation system.
