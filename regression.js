@@ -193,10 +193,10 @@ function createParticles(){
  // A single, brief, asymmetric film-effect cue, not a radial burst.
  // Small beads travel in one coherent diagonal direction. A few projected
  // intersections form a compact wet mark; no full-screen red wash.
- for(let i=0;i<210;i++){
+ for(let i=0;i<360;i++){
   const primary=i===0,secondary=i===1,contactCue=i<28||i%12===0;
-  const along=r(),across=(r()+r()+r()-1.5)*.20;
-  const radius=primary?.031:secondary?.018:.0035+Math.pow(r(),3.8)*.017;
+  const along=r(),across=(r()+r()+r()-1.5)*.48;
+  const radius=primary?.021:secondary?.014:.003+Math.pow(r(),3.9)*.013;
   const x=.58+(r()-.5)*.09,y=-.11+(r()-.5)*.09,z=2.85+r()*.42;
   let vx=-1.35-along*2.45+across,vy=.48+along*1.5+across*2.0,vz=-(1.4+r()*4.0),drag=1.2+r()*.65;
   // One compact emission envelope, with a short delayed scatter tail.
@@ -204,7 +204,7 @@ function createParticles(){
   let contact=Infinity;
   if(contactCue){
    const k=primary?.34:secondary?.57:Math.pow(r(),.85);
-   const j=primary?0:(r()+r()-1)*.18;
+   const j=primary?0:(r()+r()-1)*.31;
    const hitX=.64*(.49-k*.76+j),hitY=.64*(-.12+k*.35+j*.7);
    vz=-(7.1+r()*2.0);drag=.8+r()*.35;
    const path=(z-.64)/(-vz),arg=1-drag*path;
@@ -280,16 +280,17 @@ function geometry(phase,f,age){
    if(z<.36||a>1.38||a>=p.contact)continue;
    const x=p.x+p.vx*d,y=p.y+p.vy*d-2.9*a*a;
    if(Math.abs(x)*1.6/z>3.4||Math.abs(y)*1.6/z>2.4)continue;
-   const speed=Math.hypot(p.vx,p.vy,p.vz)*Math.exp(-p.drag*a),stretch=1.0+Math.min(2.6,speed*.21/(z*.32+.65));
-   list.push({x,y,z,r:p.size,stretch,angle:Math.atan2(p.vy-5.8*a,p.vx),seed:p.seed,alpha:Math.min(1,a*65)*(1-clamp((a-.85)/.53,0,1)),kind:1,blur:z<.75?.10:0})
+   const speed=Math.hypot(p.vx,p.vy,p.vz)*Math.exp(-p.drag*a),stretch=1.0+Math.min(4.2,speed*.35/(z*.32+.65));
+   list.push({x,y,z,r:p.size,stretch,angle:Math.atan2(p.vy-5.8*a,p.vx),seed:p.seed,alpha:Math.min(1,a*65)*(1-clamp((a-.85)/.53,0,1)),kind:p.seed>.62?5:1,blur:0})
   }
   for(let i=0;i<Math.floor(lens.length*(quality==='high'?1:.7));i++){
    const p=lens[i],a=age-p.delay;if(a<0)continue;
    const grow=1-Math.exp(-a*85),y=p.y-p.slide*a*a;
-   list.push({x:p.x,y,z:1.0,r:p.size*(.96+.04*grow),stretch:p.stretch,angle:p.angle,seed:p.seed,alpha:grow*(1-.12*clamp((a-1.1)/.6,0,1)),kind:p.shape||2,blur:.06})
+   list.push({x:p.x,y,z:1.0,r:p.size*(.48+.02*grow),stretch:p.stretch,angle:p.angle,seed:p.seed,alpha:grow*(1-.12*clamp((a-1.1)/.6,0,1)),kind:p.shape||2,blur:.06})
   }
  }
- list.sort((a,b)=>(a.kind>=2)!==(b.kind>=2)?(a.kind>=2?1:-1):b.z-a.z);
+ const onLens=p=>p.kind>=2&&p.kind<5;
+ list.sort((a,b)=>onLens(a)!==onLens(b)?(onLens(a)?1:-1):b.z-a.z);
  return list
 }
 const corners=[-1,-1,1,-1,-1,1,-1,1,1,-1,1,1];

@@ -28,26 +28,45 @@ function cathedral(){
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#352e38"/><stop offset=".6" stop-color="#897761"/><stop offset="1" stop-color="#c1a374"/></linearGradient><linearGradient id="floor" x2="0" y2="1"><stop stop-color="#a38b66"/><stop offset="1" stop-color="#29222b"/></linearGradient><linearGradient id="col"><stop stop-color="#342c30"/><stop offset=".44" stop-color="#9a8567"/><stop offset=".76" stop-color="#78634d"/><stop offset="1" stop-color="#332b30"/></linearGradient><radialGradient id="sun"><stop stop-color="#fff0ba"/><stop offset=".12" stop-color="#f3d99a" stop-opacity=".95"/><stop offset="1" stop-color="#e1b866" stop-opacity="0"/></radialGradient><linearGradient id="beam" x2="0" y2="1"><stop stop-color="#f6d698" stop-opacity=".36"/><stop offset="1" stop-color="#f6d698" stop-opacity="0"/></linearGradient><radialGradient id="shade"><stop offset=".3" stop-color="#100b16" stop-opacity="0"/><stop offset="1" stop-color="#0c0913" stop-opacity=".75"/></radialGradient><filter id="stonegrain"><feTurbulence type="fractalNoise" baseFrequency=".13" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs><path d="M0 0H1600V900H0Z" fill="url(#sky)"/><path d="M0 900V0H1600V900L1140 470V270Q800 -100 460 270V470Z" fill="#372f36"/><path d="M460 470V270Q800 -100 1140 270V470" fill="none" stroke="#ac9675" stroke-width="12"/><path d="M510 470V275Q800 -35 1090 275V470" fill="none" stroke="#68594c" stroke-width="5"/><path d="M655 470V300Q800 100 945 300V470Z" fill="#322a31" stroke="#b19870" stroke-width="5"/><path d="M680 470V305Q800 147 920 305V470Z" fill="#e0c084" opacity=".37"/><circle cx="800" cy="329" r="70" fill="#53443e" stroke="#d0b27c" stroke-width="3"/><circle cx="800" cy="329" r="62" fill="none" stroke="#cfb17d"/><g stroke="#d7bf89" fill="none">'+ornament+'<path d="M800 267L854 360H746Z M800 391L746 298H854Z"/></g><circle cx="800" cy="329" r="36" fill="#f9dca0" opacity=".8"/><path d="M790 470V265M810 470V265M680 394H920" stroke="#574737" stroke-width="6" opacity=".75"/><path d="M0 900L460 470H1140L1600 900Z" fill="url(#floor)"/><g stroke="#c3a773" opacity=".25" fill="none">'+floor+'</g><g>'+v.reverse().join('')+'</g><path d="M770 304L350 900H1240L830 304Z" fill="url(#beam)"/><circle cx="800" cy="330" r="405" fill="url(#sun)" opacity=".36"/><g fill="#ffedbb">'+dust+'</g><rect width="1600" height="900" filter="url(#stonegrain)" opacity=".08" style="mix-blend-mode:overlay"/><rect width="1600" height="900" fill="url(#shade)"/></svg>'
 }
 function splatter(){
- // Sharp, asymmetric original-style silhouette with thin angular streaks.
- const r=random(91),parts=[];
- parts.push('<defs><linearGradient id="wet-streak" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#781326"/><stop offset=".55" stop-color="#530919"/><stop offset="1" stop-color="#350710"/></linearGradient></defs>');
- const cx=947,cy=477;let outline='';
- for(let i=0;i<120;i++){
-  const t=i*Math.PI*2/120,spike=i%13===0?42+r()*85:i%7===0?14+r()*30:0;
-  const rr=13+r()*10+spike,xx=cx+Math.cos(t)*rr*1.35,yy=cy+Math.sin(t)*rr*.76;
-  outline+=(i?'L':'M')+xx.toFixed(1)+' '+yy.toFixed(1);
+ // Original stylised cinematic artwork, rendered above the 3D particle
+ // layer at native SVG resolution in every quality mode.
+ const r=random(91),parts=[],pt=(x,y)=>x.toFixed(1)+' '+y.toFixed(1);
+ const colors=['#8b1628','#751021','#5c0b1a','#991c2c','#460814'];
+ const ink=()=>colors[Math.floor(r()*colors.length)];
+ const poly=(points,fill,opacity,cls='',delay=0)=>'<path '+(cls?'class="'+cls+'" style="--drop-delay:'+delay+'ms" ':'')+'d="'+points.map((p,i)=>(i?'L':'M')+pt(...p)).join('')+'Z" fill="'+fill+'" opacity="'+opacity.toFixed(2)+'"/>';
+ parts.push('<defs><linearGradient id="slash-ink" x1="0%" y1="100%" x2="100%" y2="0%"><stop stop-color="#590918"/><stop offset=".44" stop-color="#901629"/><stop offset="1" stop-color="#610b1b"/></linearGradient></defs>');
+ // Broad diagonal composition, with disconnected gaps and knife-sharp tips.
+ parts.push('<g class="impact-slash">');
+ parts.push('<path d="M1189 619 L1091 558 L1058 550 L1034 531 L1003 526 L977 501 L935 487 L902 461 L866 450 L838 422 L800 410 L776 392 L735 376 L714 358 L658 329 L610 309 L550 270 L617 300 L659 311 L687 331 L733 339 L751 358 L791 366 L805 384 L852 397 L890 427 L920 433 L952 460 L986 470 L1010 497 L1050 506 L1083 537 L1121 562Z" fill="url(#slash-ink)" opacity=".94"/>');
+ parts.push('<path d="M1147 603 L1014 553 L989 533 L938 512 L916 492 L873 479 L847 457 L800 435 L746 399 L697 371 L767 399 L802 407 L834 429 L869 434 L914 465 L940 473 L980 507 L1025 521 L1084 561Z" fill="#781021" opacity=".78"/>');
+ parts.push('<path d="M826 421 L737 379 L721 360 L680 345 L645 317 L699 339 L724 348 L769 382 L810 395Z" fill="#a02131" opacity=".62"/>');
+ parts.push('<path d="M1023 535 L971 505 L930 495 L914 479 L878 466 L938 479 L967 491 L1001 518Z" fill="#350610" opacity=".58"/>');
+ parts.push('</g>');
+ // Irregular central accent. Narrow pointed branches with no circular mass.
+ const cx=990,cy=508;
+ const outline=[];
+ for(let i=0;i<156;i++){
+  const a=i*Math.PI*2/156,spike=i%11===0?55+r()*105:i%7===0?16+r()*45:0;
+  const rr=13+r()*12+spike;
+  outline.push([cx+Math.cos(a)*rr*1.16,cy+Math.sin(a)*rr*.83])
  }
- parts.push('<g class="impact-streak"><path d="'+outline+'Z" fill="url(#wet-streak)" opacity=".98"/>');
- for(let i=0;i<21;i++){
-  const t=3.64+(r()+r()-1)*1.32,len=35+Math.pow(r(),.64)*245,dx=Math.cos(t),dy=Math.sin(t),w=.65+r()*3.0;
-  const x=cx+dx*len,y=cy+dy*len,mx=cx+dx*len*.35,my=cy+dy*len*.35;
-  parts.push('<path d="M'+(cx+dy*w).toFixed(1)+' '+(cy-dx*w).toFixed(1)+'L'+(mx+dy*w*.67).toFixed(1)+' '+(my-dx*w*.67).toFixed(1)+'L'+x.toFixed(1)+' '+y.toFixed(1)+'L'+(mx-dy*w*.24).toFixed(1)+' '+(my+dx*w*.24).toFixed(1)+'L'+(cx-dy*w).toFixed(1)+' '+(cy+dx*w).toFixed(1)+'Z" fill="#5e0d1e" opacity="'+(.65+r()*.33).toFixed(2)+'"/>');
+ parts.push('<g class="impact-burst">');
+ parts.push(poly(outline,'#650b1c',.94));
+ for(let i=0;i<54;i++){
+  const a=3.66+(r()+r()-1)*1.7+(i%8===0?2.7:0),len=55+Math.pow(r(),.54)*410;
+  const dx=Math.cos(a),dy=Math.sin(a),w=.5+Math.pow(r(),2)*5;
+  const ox=cx+(r()-.5)*60,oy=cy+(r()-.5)*35,bend=(r()-.5)*17;
+  const p=[[ox+dy*w,oy-dx*w],[ox+dx*len*.24+dy*(w+bend*.28),oy+dy*len*.24-dx*(w+bend*.28)],[ox+dx*len*.58+dy*(w*.42+bend),oy+dy*len*.58-dx*(w*.42+bend)],[ox+dx*len,oy+dy*len],[ox+dx*len*.65+dy*(bend-w*.3),oy+dy*len*.65-dx*(bend-w*.3)],[ox+dx*len*.23-dy*w*.5,oy+dy*len*.23+dx*w*.5],[ox-dy*w*.6,oy+dx*w*.6]];
+  parts.push(poly(p,ink(),.65+r()*.34))
  }
  parts.push('</g>');
- for(let i=0;i<116;i++){
-  const t=3.64+(r()+r()-1)*1.48,len=18+Math.pow(r(),.75)*365,x=cx+Math.cos(t)*len,y=cy+Math.sin(t)*len,rr=.45+Math.pow(r(),3.7)*3.4;
-  const dx=Math.cos(t),dy=Math.sin(t),s=1.4+r()*2.5;
-  parts.push('<path class="impact-bead" style="--drop-delay:'+Math.round(r()*85)+'ms" d="M'+(x+dx*rr*s).toFixed(2)+' '+(y+dy*rr*s).toFixed(2)+'L'+(x-dy*rr).toFixed(2)+' '+(y+dx*rr).toFixed(2)+'L'+(x-dx*rr*.8).toFixed(2)+' '+(y-dy*rr*.8).toFixed(2)+'L'+(x+dy*rr*.75).toFixed(2)+' '+(y-dx*rr*.75).toFixed(2)+'Z" fill="'+(i%5===0?'#8b1c2f':'#590b1e')+'" opacity="'+(.62+r()*.36).toFixed(2)+'"/>');
+ // Broken, isolated splatter along the diagonal and through the peripheral view.
+ for(let i=0;i<238;i++){
+  const k=Math.pow(r(),.78),a=3.66+(r()+r()-1)*1.55+(i%8===0?2.45:0);
+  const len=36+k*620,x=cx+Math.cos(a)*len+(r()-.5)*70,y=cy+Math.sin(a)*len+(r()-.5)*56;
+  const size=.55+Math.pow(r(),3.4)*5.8,elong=1.3+Math.pow(r(),1.6)*3.8,dx=Math.cos(a),dy=Math.sin(a);
+  const p=[[x+dx*size*elong,y+dy*size*elong],[x+dx*size*.15-dy*size*.75,y+dy*size*.15+dx*size*.75],[x-dx*size*.7-dy*size*.35,y-dy*size*.7+dx*size*.35],[x-dx*size*1.1,y-dy*size*1.1],[x-dx*size*.2+dy*size*.84,y-dy*size*.2-dx*size*.84]];
+  parts.push(poly(p,ink(),.53+r()*.45,'impact-bead',Math.round(12+k*62+r()*30)))
  }
  return '<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+parts.join('')+'</svg>'
 }

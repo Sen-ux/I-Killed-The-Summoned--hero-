@@ -107,3 +107,17 @@ body[data-motion=off] .page-scenery{transform:none}
 #intro[data-phase=impact] .impact-streak{animation:sharpStreak .07s ease-out both}
 #intro[data-phase=impact] .impact-bead{animation:impactBead .065s ease-out both;animation-delay:var(--drop-delay,0ms)}
 @keyframes sharpStreak{from{opacity:0;transform:translate(5px,2px)}to{opacity:1;transform:none}}
+
+/* V4: high-resolution sharp splatter artwork on top of the depth-rendered
+   particles. The same silhouette is visible even on the GPU path. */
+#bloodmark{z-index:4;filter:none;mix-blend-mode:normal;transform:none}
+#intro[data-regression-renderer=gpu][data-phase=impact] #bloodmark{visibility:visible}
+#intro[data-phase=impact] #bloodmark,#intro[data-regression-renderer=gpu][data-phase=impact] #bloodmark,#intro[data-phase=impact]:not([data-regression-renderer=gpu]) #bloodmark{animation:fullSharpImpact 2.1s linear both;transform:none;opacity:1}
+@keyframes fullSharpImpact{0%{opacity:0}2%{opacity:1}82%{opacity:1}100%{opacity:.86}}
+#intro[data-phase=impact] .impact-slash{animation:slashReveal .085s cubic-bezier(.1,.85,.25,1) both}
+#intro[data-phase=impact] .impact-burst{animation:burstReveal .10s ease-out .025s both}
+#intro[data-phase=impact] .impact-bead{animation:fleckReveal .05s linear both;animation-delay:var(--drop-delay,0ms)}
+@keyframes slashReveal{from{opacity:0;transform:translate(18px,11px)}to{opacity:1;transform:none}}
+@keyframes burstReveal{from{opacity:0;transform:translate(5px,3px)}to{opacity:1;transform:none}}
+@keyframes fleckReveal{from{opacity:0}to{opacity:1}}
+#intro[data-phase=rebirth] #bloodmark{opacity:0;visibility:hidden}
