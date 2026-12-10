@@ -14,8 +14,8 @@
 <script defer src="regression.js"></script>
 <script defer src="cinematic.js"></script>
 <script defer src="lore.js"></script>
-<script defer src="site.js"></script>
 <script defer src="soundtrack.js"></script>
+<script defer src="site.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -33,6 +33,7 @@
 <div class="intro-top"><strong>ELYNDRA / CHRONICLE 00</strong><span>THE REGRESSION</span></div>
 <div class="intro-caption"><small id="intro-sub">Timeline I / The final victory</small><p id="intro-line" aria-live="polite">The world was saved.</p><span class="intro-authority-note">Note: New bearer is significantly less talented.</span></div>
 <span class="intro-hint">A cinematic prologue • brief blood effect</span>
+<button id="intro-music-toggle" class="intro-music-toggle" type="button" aria-label="Play soundtrack"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M10 18V5l10-2v13M10 6l10-2"/><ellipse cx="6.5" cy="18" rx="3.5" ry="2.5"/><ellipse cx="16.5" cy="16" rx="3.5" ry="2.5"/></svg><span id="intro-music-label">Soundtrack</span></button>
 <button id="skip-intro" type="button">Skip prologue [Esc]</button>
 <div id="intro-progress" class="intro-progress" aria-hidden="true"></div>
 </div>
@@ -49,9 +50,9 @@
     <label class="sr-only" for="music-seek">Playback position</label><input class="music-range" id="music-seek" type="range" min="0" max="218.832" value="0" step=".1" disabled>
     <div class="music-time"><span id="music-elapsed">0:00</span><span id="music-duration">3:39</span></div>
     <div class="music-buttons"><button type="button" id="music-restart" class="music-icon" aria-label="Restart track" title="Restart track"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button><button type="button" id="music-panel-play" class="music-icon music-main-play" aria-label="Play soundtrack" title="Play soundtrack"><span class="music-play"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 11 7-11 7Z" fill="currentColor" stroke="none"/></svg></span><span class="music-pause"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14m8-14v14" stroke-width="2.5"/></svg></span></button><button type="button" id="music-loop" class="music-icon" aria-label="Repeat track" aria-pressed="true" title="Repeat track"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4M21 6H7a4 4 0 0 0-4 4m4 12-4-4 4-4m-4 4h14a4 4 0 0 0 4-4"/></svg></button><span class="music-volume-icon" aria-hidden="true"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3Z M16 9a4 4 0 0 1 0 6 M19 6a8 8 0 0 1 0 12"/></svg></span><label class="sr-only" for="music-volume">Soundtrack volume</label><input id="music-volume" class="music-range" type="range" min="0" max="100" value="30" step="1"><span id="music-volume-value">30%</span></div>
-    <p id="music-status" class="music-status" role="status" aria-live="polite">Press play to listen.</p>
+    <p id="music-status" class="music-status" role="status" aria-live="polite">Starting soundtrack…</p>
   </section>
-  <audio id="elyndra-audio" preload="none" loop data-src="assets/audio/the-weight-of-tomorrow.mp3"></audio>
+  <audio id="elyndra-audio" preload="auto" loop src="assets/audio/the-weight-of-tomorrow.mp3" data-src="assets/audio/the-weight-of-tomorrow.mp3"></audio>
 </div></div>
 </header>
 <div class="progress" aria-hidden="true"></div>
