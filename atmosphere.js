@@ -136,7 +136,7 @@ void main(){
  if(uScene>.5&&uScene<1.5){ro=vec3(-1.5,2.0,-5.7);target=vec3(1.9,2.5,27.0);}
  if(uScene>1.5&&uScene<3.5){ro=vec3(-5.1,3.0,-9.0);target=vec3(.6,3.2,25.0);}
  if(uScene>5.5&&uScene<6.5){ro=vec3(-5.8,2.5,-7.0);target=vec3(.8,3.0,27.0);}
- if(indoors()){ro=vec3(-1.0,2.25,-8.4);target=vec3(.2,3.55,30.0);if(uScene>6.5){ro=vec3(0,2.6,-9.2+uTravel*8.2);target=vec3(0,3.6,32);}}
+ if(indoors()){ro=vec3(-1.0,2.25,-8.4);target=vec3(.2,3.55,30.0);if(uScene>6.5){ro=vec3(sin(uTravel*3.14)*.16,2.6+sin(uTravel*2.0)*.12,-9.2+uTravel*14.5);target=vec3(0,3.6,32);}}
  ro.x+=(uPointer.x-.5)*.55;ro.y+=(uPointer.y-.5)*.28;
  vec3 fw=normalize(target-ro),rt=normalize(cross(vec3(0,1,0),fw)),up=cross(fw,rt);
  vec3 rd=normalize(fw*1.64+rt*uv.x+up*uv.y);
@@ -213,9 +213,9 @@ function tick(t,x,y,playing,phase,elapsed){
  if(!playing&&scene===7)return;
  if(!playing&&target.getBoundingClientRect().bottom<0)return;
  if(!motion){point=[.5+(x-.5)*.48,.5+(y-.5)*.48]}else point=[.5,.5];
- if(playing)travel=phase==='rewind'?Math.pow(Math.max(0,Math.min(1,(elapsed-2100)/3200)),1.7):0;
+ if(playing)travel=phase==='rewind'?Math.pow(Math.max(0,Math.min(1,(elapsed-2100)/4100)),1.7):0;
  const changed=Math.abs(point[0]-renderPoint[0])+Math.abs(point[1]-renderPoint[1])>.012;
- const interval=quality==='high'?100:180;
+ const interval=playing?(quality==='high'?67:125):(quality==='high'?100:180);
  if(!dirty&&(t-last<interval||(!playing&&!changed&&(motion||quality!=='high'||t-last<650))))return;
  if(motion&&!dirty&&rendered)return;
  const r=target.getBoundingClientRect(),w=target.clientWidth||r.width,h=target.clientHeight||r.height;if(w<2||h<2)return;

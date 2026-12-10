@@ -1,6 +1,7 @@
 /* Cinematic engine. Original procedural art; no external dependencies. */
 (()=>{'use strict';
-const $=s=>document.querySelector(s),root=document.documentElement,Atmos=window.ElyndraAtmosphere;
+const $=s=>document.querySelector(s),root=document.documentElement,Atmos=window.ElyndraAtmosphere,Regression=window.ElyndraRegression;
+const INTRO=Regression?.TIMING||{still:2100,rewind:6200,impact:8300,rebirth:11000,end:11800};
 const palette={home:[199,164,106],world:[154,175,145],history:[197,141,97],aevaryn:[213,184,226],inscriptions:[227,191,123],characters:[160,180,211],reclamation:[168,138,216]};
 const titles={home:'Chronicle',world:'Elyndra',history:'Forgotten ages',aevaryn:'Primordial authorities',inscriptions:'Fourfold inscription',characters:'Character archive',reclamation:'The Reclamation'};
 const glyphs={home:'✧',world:'❖',history:'⌛',aevaryn:'◈',inscriptions:'✦',characters:'◇',reclamation:'⟐'};
@@ -82,15 +83,15 @@ function transition(next,swap){
 }
 function setPhase(p,line,sub){phase=p;const n=$('#intro');n.dataset.phase=p;const l=$('#intro-line');l.textContent=line;$('#intro-sub').textContent=sub;l.style.animation='none';void l.offsetWidth;l.style.animation='';}
 function playIntro(){
- if(motionOff||playing)return;const n=$('#intro');introFocus=document.activeElement;playing=true;started=performance.now();phase='';n.hidden=false;n.style.opacity='1';document.body.style.overflow='hidden';Atmos?.intro();for(const e of document.querySelectorAll('header,main,footer,.skip'))e.inert=true;
+ if(motionOff||playing)return;const n=$('#intro');introFocus=document.activeElement;playing=true;phase='';n.hidden=false;n.style.opacity='1';document.body.style.overflow='hidden';Atmos?.intro();Regression?.begin(quality);started=performance.now();for(const e of document.querySelectorAll('header,main,footer,.skip'))e.inert=true;
  setPhase('still','The world was saved.','Timeline I  /  The final victory');$('#skip-intro').focus({preventScroll:true});$('#intro-progress').style.width='0%';
 }
 function stopIntro(focus=true){
- const n=$('#intro');if(!n||!playing&&n.hidden)return;playing=false;n.hidden=true;n.dataset.phase='';n.style.opacity='';document.body.style.overflow='';for(const e of document.querySelectorAll('header,main,footer,.skip'))e.inert=false;phase='';Atmos?.route(page);try{sessionStorage.setItem('elyndra-intro-v2','seen')}catch{}if(focus){if(introFocus&&introFocus.isConnected&&introFocus.id==='replay')introFocus.focus({preventScroll:true});else $('#main').focus({preventScroll:true})}introFocus=null;
+ const n=$('#intro');if(!n||!playing&&n.hidden)return;playing=false;Regression?.stop();n.hidden=true;n.dataset.phase='';n.style.opacity='';document.body.style.overflow='';for(const e of document.querySelectorAll('header,main,footer,.skip'))e.inert=false;phase='';Atmos?.route(page);try{sessionStorage.setItem('elyndra-intro-v2','seen')}catch{}if(focus){if(introFocus&&introFocus.isConnected&&introFocus.id==='replay')introFocus.focus({preventScroll:true});else $('#main').focus({preventScroll:true})}introFocus=null;
 }
 function drawTunnel(t,elapsed){
  if(!tx)return;tx.clearRect(0,0,width,height);if(phase!=='rewind'&&phase!=='impact')return;
- const f=clamp((elapsed-2100)/3200,0,1),speed=.2+Math.pow(f,2)*3.2,centerX=width*.5,centerY=height*.46,F=Math.min(width,height)*.63;
+ const f=clamp((elapsed-INTRO.still)/(INTRO.rewind-INTRO.still),0,1),speed=.2+Math.pow(f,2)*3.2,centerX=width*.5,centerY=height*.46,F=Math.min(width,height)*.63;
  tx.save();tx.globalCompositeOperation='screen';
  const haze=tx.createRadialGradient(centerX,centerY,0,centerX,centerY,Math.max(width,height)*.64);haze.addColorStop(0,'rgba(241,213,158,.11)');haze.addColorStop(.4,'rgba(171,127,206,.06)');haze.addColorStop(1,'rgba(8,4,18,0)');tx.fillStyle=haze;tx.fillRect(0,0,width,height);
  for(let i=0;i<14;i++){const z=((i/14*3.8+f*4.2)%3.8)+.15,rr=F*.35/z;if(rr>Math.max(width,height)*1.5)continue;tx.strokeStyle=col([207,171,111],clamp((1-z/4)*.32,0,.3));tx.lineWidth=clamp(1.4/z,.25,2);tx.beginPath();tx.ellipse(centerX,centerY,rr,rr*.8,0,0,Math.PI*2);tx.stroke();tx.beginPath();for(let j=0;j<=6;j++){const a=j*Math.PI/3-f*1.5+z*.24,x=centerX+rr*Math.cos(a),y=centerY+rr*.8*Math.sin(a);if(j===0)tx.moveTo(x,y);else tx.lineTo(x,y)}tx.stroke()}
@@ -167,12 +168,23 @@ function burst(x,y){
 function frame(t){
  raf=requestAnimationFrame(frame);if(document.hidden)return;if(!playing&&quality==='balanced'&&last&&t-last<31)return;const dt=last?clamp((t-last)/16.67,0,3):1;last=t;
  if(!motionOff){px=mix(px,mx,.075);py=mix(py,my,.075);root.style.setProperty('--mx',px.toFixed(4));root.style.setProperty('--my',py.toFixed(4));root.style.setProperty('--sx',((px-.5)*45).toFixed(1)+'px');root.style.setProperty('--sy',((py-.5)*36).toFixed(1)+'px');const orbit=$('#cursor-orbit');if(fine.matches&&visible){ox=mix(ox,mx*width,.24);oy=mix(oy,my*height,.24);orbit.style.transform='translate3d('+ox.toFixed(1)+'px,'+oy.toFixed(1)+'px,0) translate(-50%,-50%)'}if(!playing)drawAmbient(t,dt);drawInteraction(t)}
- Atmos?.tick(t,px,py,playing,phase,playing?t-started:0);
- if(playing){const e=t-started;$('#intro-progress').style.width=clamp(e/9700*100,0,100)+'%';if(e>=9700){stopIntro();return}if(e>=8900){if(phase!=='arrive'){setPhase('arrive','A different future awaits.','Timeline II  /  Authority transferred');$('#intro').style.opacity='0'}}
- else if(e>=6700){if(phase!=='rebirth')setPhase('rebirth','The Hero has fallen.','Timeline II  /  The second summoning')}
- else if(e>=5300){if(phase!=='impact')setPhase('impact','This time, history changes.','Authority holder  /  Deceased')}
- else if(e>=2100&&phase!=='rewind')setPhase('rewind','Then time returned.','Temporal regression  /  Reversing chronology');
- drawTunnel(t,e)}
+ if(playing){
+  const e=t-started;$('#intro-progress').style.width=clamp(e/INTRO.end*100,0,100)+'%';
+  if(e>=INTRO.end){stopIntro();return}
+  if(e>=INTRO.rebirth){
+   if(phase!=='arrive'){setPhase('arrive','A different future awaits.','Timeline II  /  Authority transferred');$('#intro').style.opacity='0'}
+  }else if(e>=INTRO.impact){
+   if(phase!=='rebirth')setPhase('rebirth','The Hero has fallen.','Timeline II  /  The second summoning')
+  }else if(e>=INTRO.rewind){
+   if(phase!=='impact')setPhase('impact','This time, history changes.','Authority holder  /  Deceased')
+  }else if(e>=INTRO.still&&phase!=='rewind'){
+   setPhase('rewind','Then time returned.','Temporal regression  /  Reversing chronology')
+  }
+  Atmos?.tick(t,px,py,true,phase,e);
+  const enhanced=Regression?.tick(t,e,phase,quality);
+  if(!enhanced)drawTunnel(t,e);
+  else if(tx)tx.clearRect(0,0,width,height);
+ }else Atmos?.tick(t,px,py,false,phase,0);
 }
 let hoverCard=null;
 function pointer(e){

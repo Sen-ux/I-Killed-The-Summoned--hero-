@@ -68,3 +68,25 @@ body[data-motion=off] .atmosphere-render{transition:none!important}
 body[data-motion=off] .page-scenery{transform:none}
 @media(max-width:850px){.page-scenery{height:520px}.page-scenery::after{background:linear-gradient(90deg,#0d0a13cc,#0d0a1377),linear-gradient(0deg,#0d0a13,transparent 60%)}}
 @media(prefers-reduced-motion:reduce){.atmosphere-render{transition:none!important}}
+
+/* Regression V3 — full-frame optical composite above the original fallback.
+   The old SVG and Canvas 2D effects remain available only if the GPU path fails. */
+#regression-fx{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:3;pointer-events:none;opacity:0;transition:opacity .68s ease;object-fit:cover}
+#regression-fx[hidden]{display:none}
+#regression-fx[data-active=true]{opacity:1;transition:opacity .10s linear}
+#intro-scene{z-index:0}
+#time-tunnel{z-index:1}
+#bloodmark{z-index:2}
+#intro[data-regression-renderer=gpu] #time-tunnel,#intro[data-regression-renderer=gpu] #bloodmark{visibility:hidden}
+#intro[data-regression-renderer=gpu][data-phase=rewind] #intro-scene{animation:none;transform:none;filter:none;opacity:1}
+#intro[data-regression-renderer=gpu][data-phase=impact] #intro-scene{transform:none;filter:none;opacity:1}
+#intro[data-phase=rewind]:not([data-regression-renderer=gpu]) #intro-scene{animation-duration:4.1s}
+#intro[data-phase=impact]:not([data-regression-renderer=gpu]) #bloodmark{animation-duration:2.1s}
+.intro-rebirth{z-index:4}
+.intro-vignette{z-index:5}
+.intro-top,.intro-caption,.intro-hint,#skip-intro,.intro-progress{z-index:6}
+#intro[data-phase=rewind] .intro-caption,#intro[data-phase=impact] .intro-caption{filter:drop-shadow(0 2px 12px #09070dd9)}
+#intro[data-regression-renderer=gpu][data-phase=rewind] .intro-vignette{background:radial-gradient(ellipse at 50% 45%,transparent 18%,#08060b17 55%,#07050b7a 100%)}
+#intro[data-regression-renderer=gpu][data-phase=impact] .intro-vignette{background:radial-gradient(ellipse at 54% 42%,transparent 14%,#08060b20 53%,#07050ba8 100%)}
+#intro[data-phase=rebirth] .intro-rebirth{animation:rebirth 2.7s ease both}
+@media(prefers-reduced-motion:reduce){#regression-fx{display:none!important}}
