@@ -24,3 +24,10 @@ body[data-page=world] .page{animation:worldRise .8s cubic-bezier(.16,1,.3,1) bot
 .authority[data-authority=justice] .mark::after{border-radius:0;transform:translateY(-50%) rotate(45deg);box-shadow:0 0 0 6px #a5c2e508}.authority[data-authority=love] .mark::after{border-style:dotted;box-shadow:0 0 0 12px #efc0cd09}.authority[data-authority=sun] .mark::after{box-shadow:0 0 30px #e9c17830,0 0 0 10px #e9c1780a,0 0 0 22px #e9c17809}.authority[data-authority=vengeance] .mark::after{border-style:dashed;transform:translateY(-50%) rotate(25deg);border-radius:28%;box-shadow:0 0 24px #aa7cff20}
 body[data-motion=off] .page-scenery{transform:none}body[data-quality=balanced] .page-scenery{transform:none}body[data-motion=off] .page{animation:none!important}
 @media(max-width:850px){.page-scenery{top:-2rem;height:450px}.page-scenery::after{background:linear-gradient(90deg,#0d0a13bd,#0d0a134d),linear-gradient(0deg,#0d0a13,transparent 60%)}}
+/* Release entrance transforms after animation so pointer-driven tilt remains responsive. */
+.card,body[data-page=characters] .character{animation-fill-mode:backwards}
+dialog[open]{animation:profileReveal .48s cubic-bezier(.16,1,.3,1) both}
+@keyframes profileReveal{0%{opacity:0;transform:translateY(16px) scale(.96);filter:blur(5px)}100%{opacity:1;transform:none;filter:none}}
+.profile-hero{position:relative}.profile-hero::after{content:"";position:absolute;pointer-events:none;inset:-10px;border:1px solid var(--profile-accent,var(--accent));opacity:0;animation:profileSeal .85s ease-out}
+@keyframes profileSeal{0%{opacity:.65;transform:scale(.92)}100%{opacity:0;transform:scale(1.04)}}
+#intro .intro-caption p{font-size:clamp(1.7rem,4vw,3rem);color:#f4e7cc;margin:0}
