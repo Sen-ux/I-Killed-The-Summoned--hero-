@@ -90,3 +90,12 @@ body[data-motion=off] .page-scenery{transform:none}
 #intro[data-regression-renderer=gpu][data-phase=impact] .intro-vignette{background:radial-gradient(ellipse at 54% 42%,transparent 14%,#08060b20 53%,#07050ba8 100%)}
 #intro[data-phase=rebirth] .intro-rebirth{animation:rebirth 2.7s ease both}
 @media(prefers-reduced-motion:reduce){#regression-fx{display:none!important}}
+
+/* Single-strike impact: abrupt, narrow and directional. The fallback must
+   never expand into the old radial red blot. */
+#intro[data-phase=impact]:not([data-regression-renderer=gpu]) #bloodmark{transform-origin:59% 54%;animation:singleImpact 2.1s ease-out both}
+@keyframes singleImpact{0%{opacity:0;transform:translate(14px,8px) scale(.93)}5%{opacity:1;transform:translate(0,0) scale(1)}78%{opacity:1;transform:none}100%{opacity:.78;transform:none}}
+#intro[data-phase=impact] .impact-streak{animation:impactStreak .14s ease-out both;transform-origin:60% 54%}
+#intro[data-phase=impact] .impact-bead{animation:impactBead .18s ease-out both;animation-delay:var(--drop-delay,0ms)}
+@keyframes impactStreak{from{opacity:0;transform:translate(26px,14px)}to{opacity:1;transform:none}}
+@keyframes impactBead{from{opacity:0}to{opacity:1}}

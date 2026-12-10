@@ -66,11 +66,11 @@ void main(){
  }else{
   // Re-entry: abrupt focal recovery, brief exposure change, darkened cathedral.
   float settle=1.0-exp(-f*8.0);
-  vec2 kick=vec2(.013,-.009)*exp(-f*13.0)*sin(f*34.0);
+  vec2 kick=vec2(.019,-.010)*exp(-f*22.0)*sin(f*43.0);
   vec2 lens=center+p*(1.0-.09*exp(-f*8.0))/aspect+kick;
   c=sampleScene(lens);
   c=mix(c,vec3(dot(c,vec3(.299,.587,.114)))*vec3(.88,.80,.86),.24);
-  c*=mix(.52,.78,settle);
+  c*=mix(.67,.81,settle);
   c=mix(c,vec3(.058,.024,.038),smoothstep(.42,1.0,f)*.83);
  }
  float vig=1.0-.30*smoothstep(.16,1.06,r);
@@ -121,10 +121,13 @@ void main(){
  // a thin translucent edge mimic surface tension without a flat image.
  float wav=.052*sin(th*5.0+seed*21.0)+.027*cos(th*9.0-seed*18.0);
  if(kind>1.5){wav+=.115*sin(th*3.0+seed*8.0)+.061*sin(th*13.0+seed*31.0);wav+=.14*pow(max(0.0,sin(th*7.0+seed*17.0)),7.0);}
- float q=rad/(.87+wav);float edge=1.0-smoothstep(.92-blur*.20,1.02+blur*.14,q);
+ vec2 shapeP=p;
+ // Two longer near-lens marks taper along the impact axis instead of blooming outward.
+ if(kind>2.5){float taper=mix(.23,1.0,smoothstep(-.90,.44,p.x));shapeP=vec2(p.x-.035,(p.y+.055*sin(p.x*5.4+seed*8.0))/taper);}
+ float q=length(shapeP)/max(.28,.87+wav);float edge=1.0-smoothstep(.92-blur*.20,1.02+blur*.14,q);
  if(edge<.002)discard;
  float nz=sqrt(max(0.0,1.0-q*q)),thickness=clamp(nz,.05,1.0);
- vec3 normal=normalize(vec3(p*.95,nz));
+ vec3 normal=normalize(vec3(shapeP*.95,nz));
  vec2 rotated=vec2(normal.x*cos(vAngle)-normal.y*sin(vAngle),normal.x*sin(vAngle)+normal.y*cos(vAngle));
  normal=normalize(vec3(rotated,normal.z));
  vec3 l=normalize(vec3(-.48,.72,.69)),view=vec3(0,0,1),halfway=normalize(l+view);
@@ -166,25 +169,30 @@ function init(){
 function createParticles(){
  const r=rng(129734);motes=[];drops=[];lens=[];
  for(let i=0;i<900;i++){const a=r()*Math.PI*2,rad=.25+Math.sqrt(r())*2.85;motes.push({x:Math.cos(a)*rad,y:Math.sin(a)*rad*.78,z:.35+r()*11.7,seed:r(),size:.006+Math.pow(r(),3)*.045})}
- // Perspective-space plume. Part of it is directed toward the virtual glass;
- // lens marks are calculated from those actual intersections, not random screen decals.
- for(let i=0;i<540;i++){
-  const a=r()*Math.PI*2,spread=Math.pow(r(),.72),radius=.011+Math.pow(r(),3.1)*.115;
-  const x=.75+(r()-.5)*.19,y=.13+(r()-.5)*.14,z=4.45+r()*.75;
-  let vx=Math.cos(a)*(1.2+spread*4.3)-.45,vy=Math.sin(a)*(1.0+spread*3.7)+.28,vz=-(2.8+r()*7.9),drag=.75+r()*1.35,delay=r()*.16;
+ // A single, brief, asymmetric film-effect cue, not a radial burst.
+ // Small beads travel in one coherent diagonal direction. A few projected
+ // intersections form a compact wet mark; no full-screen red wash.
+ for(let i=0;i<210;i++){
+  const primary=i===0,secondary=i===1,contactCue=i<18||i%12===0;
+  const along=r(),across=(r()+r()+r()-1.5)*.20;
+  const radius=primary?.046:secondary?.027:.006+Math.pow(r(),3.0)*.036;
+  const x=.58+(r()-.5)*.09,y=-.11+(r()-.5)*.09,z=2.85+r()*.42;
+  let vx=-1.35-along*2.45+across,vy=.48+along*1.5+across*2.0,vz=-(1.4+r()*4.0),drag=1.2+r()*.65;
+  // One compact emission envelope, with a short delayed scatter tail.
+  const delay=.018+Math.pow(r(),2.5)*.105+(i%7===0?.055:0);
   let contact=Infinity;
-  if(i%9===0){
-   const theta=r()*Math.PI*2,distance=Math.pow(r(),.68)*.70;
-   const hitX=.12+Math.cos(theta)*distance,hitY=.055+Math.sin(theta)*distance*.65;
-   vz=-(7.6+r()*3.8);drag=.65+r()*.48;
+  if(contactCue){
+   const k=primary?.34:secondary?.57:Math.pow(r(),.85);
+   const j=primary?0:(r()+r()-1)*.075;
+   const hitX=.64*(.49-k*.76+j),hitY=.64*(-.12+k*.35+j*.7);
+   vz=-(7.1+r()*2.0);drag=.8+r()*.35;
    const path=(z-.64)/(-vz),arg=1-drag*path;
    if(arg>.05){
     contact=-Math.log(arg)/drag;
     vx=(hitX-x)/path;vy=(hitY-y+2.9*contact*contact)/path;
-    if(lens.length<38){
-     const size=Math.min(.17,Math.max(.010,radius*(1.12+r()*.46)/.64));
-     lens.push({x:hitX/.64,y:hitY/.64,size,angle:Math.atan2(vy-5.8*contact,vx),stretch:1.04+r()*1.1,seed:r(),delay:delay+contact,slide:.018+r()*.043});
-     if(i%27===0&&lens.length<37){lens.push({x:hitX/.64+.025*(r()-.5),y:hitY/.64-.04-r()*.05,size:size*.30,angle:Math.PI*.5,stretch:1.3+r()*.7,seed:r(),delay:delay+contact+.04,slide:.026+r()*.06})}
+    if(lens.length<22){
+     const size=primary?.058:secondary?.037:Math.min(.030,Math.max(.006,radius*.83/.64));
+     lens.push({x:hitX/.64,y:hitY/.64,size,angle:2.70+(r()-.5)*.34,stretch:primary?3.6:secondary?2.5:1.05+r()*.65,seed:r(),delay:delay+contact,slide:.007+r()*.022,shape:primary||secondary?3:2});
     }
    }
   }
@@ -247,19 +255,19 @@ function geometry(phase,f,age){
   for(let i=0;i<Math.floor(drops.length*count);i++){
    const p=drops[i],a=age-p.delay;if(a<0)continue;
    const d=(1-Math.exp(-p.drag*a))/p.drag,z=p.z+p.vz*d;
-   if(z<.22||a>1.65||a>=p.contact)continue;
+   if(z<.36||a>1.38||a>=p.contact)continue;
    const x=p.x+p.vx*d,y=p.y+p.vy*d-2.9*a*a;
    if(Math.abs(x)*1.6/z>3.4||Math.abs(y)*1.6/z>2.4)continue;
-   const speed=Math.hypot(p.vx,p.vy,p.vz)*Math.exp(-p.drag*a),stretch=1.0+Math.min(2.1,speed*.14/(z*.32+.65));
-   list.push({x,y,z,r:p.size,stretch,angle:Math.atan2(p.vy-5.8*a,p.vx),seed:p.seed,alpha:Math.min(1,a*36)*(1-clamp((a-1.15)/.5,0,1)),kind:1,blur:z<.75?.45:0})
+   const speed=Math.hypot(p.vx,p.vy,p.vz)*Math.exp(-p.drag*a),stretch=1.0+Math.min(2.6,speed*.21/(z*.32+.65));
+   list.push({x,y,z,r:p.size,stretch,angle:Math.atan2(p.vy-5.8*a,p.vx),seed:p.seed,alpha:Math.min(1,a*65)*(1-clamp((a-.85)/.53,0,1)),kind:1,blur:z<.75?.45:0})
   }
   for(let i=0;i<Math.floor(lens.length*(quality==='high'?1:.7));i++){
    const p=lens[i],a=age-p.delay;if(a<0)continue;
-   const grow=1-Math.exp(-a*23),y=p.y-p.slide*a*a;
-   list.push({x:p.x,y,z:1.0,r:p.size*(.52+.48*grow),stretch:p.stretch+.24*a,angle:p.angle,seed:p.seed,alpha:grow*(1-.22*clamp((a-1.1)/.6,0,1)),kind:2,blur:.06})
+   const grow=1-Math.exp(-a*32),y=p.y-p.slide*a*a;
+   list.push({x:p.x,y,z:1.0,r:p.size*(.70+.30*grow),stretch:p.stretch+.10*a,angle:p.angle,seed:p.seed,alpha:grow*(1-.12*clamp((a-1.1)/.6,0,1)),kind:p.shape||2,blur:.06})
   }
  }
- list.sort((a,b)=>a.kind===2&&b.kind!==2?1:b.kind===2&&a.kind!==2?-1:b.z-a.z);
+ list.sort((a,b)=>(a.kind>=2)!==(b.kind>=2)?(a.kind>=2?1:-1):b.z-a.z);
  return list
 }
 const corners=[-1,-1,1,-1,-1,1,-1,1,1,-1,1,1];
