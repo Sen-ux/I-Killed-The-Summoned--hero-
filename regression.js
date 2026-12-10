@@ -117,30 +117,51 @@ void main(){
   vec3 c=mix(vec3(.44,.48,.75),vec3(1.0,.83,.55),fract(seed*5.9));
   gl_FragColor=vec4(c*(.58+.42*core),alpha*(halo*.46+core*.45));return;
  }
- // Wet droplets, modelled as analytic ellipsoids. Small irregularities and
- // a thin translucent edge mimic surface tension without a flat image.
- float wav=.052*sin(th*5.0+seed*21.0)+.027*cos(th*9.0-seed*18.0);
- if(kind>1.5){wav+=.115*sin(th*3.0+seed*8.0)+.061*sin(th*13.0+seed*31.0);wav+=.14*pow(max(0.0,sin(th*7.0+seed*17.0)),7.0);}
+ // Crisp illustrated splatter silhouettes. Geometry supplies perspective
+ // and trajectory; fragment contours supply pointed tips and broken edges.
+ float q=0.0;
  vec2 shapeP=p;
- // Two longer near-lens marks taper along the impact axis instead of blooming outward.
- if(kind>2.5){float taper=mix(.23,1.0,smoothstep(-.90,.44,p.x));shapeP=vec2(p.x-.035,(p.y+.055*sin(p.x*5.4+seed*8.0))/taper);}
- float q=length(shapeP)/max(.28,.87+wav);float edge=1.0-smoothstep(.92-blur*.20,1.02+blur*.14,q);
+ if(kind>3.5){
+   // Long, thin irregular streak, sharp at either end.
+   float x=p.x;
+   float profile=pow(max(0.0,1.0-abs(x)),.85);
+   float taper=.035+profile*(.19+.08*sin(x*9.0+seed*5.0));
+   float bend=.048*sin(x*6.0+seed*8.0)*profile;
+   q=max(abs(x)*1.045,abs(p.y-bend)/max(.018,taper));
+   shapeP=vec2(x,(p.y-bend)/max(.018,taper));
+ }else if(kind>2.5){
+   // Compact, uneven core with long needle-like spokes, not a round puddle.
+   float a=th+seed*3.1;
+   float core=.22+.055*sin(a*3.0)+.038*sin(a*11.0+.4);
+   float spikes=.49*pow(max(0.0,cos(a*5.0+.9)),18.0)
+              +.30*pow(max(0.0,cos(a*9.0+2.4)),25.0)
+              +.17*pow(max(0.0,cos(a*13.0-1.4)),33.0);
+   float outline=clamp(core+spikes,.12,.96);
+   q=rad/outline;
+   shapeP=p/max(.20,outline);
+ }else{
+   // Irregular miniature flecks rather than glossy, inflated spheres.
+   float wav=.075*sin(th*5.0+seed*21.0)+.052*cos(th*9.0-seed*18.0);
+   float tip=.16*pow(max(0.0,cos(th+seed*.9)),10.0);
+   if(kind>1.5)wav+=.065*sin(th*7.0+seed*8.0);
+   q=rad/max(.31,.68+wav+tip);
+ }
+ // Only a tiny anti-aliasing band; the outline remains crisp at high quality.
+ float edge=1.0-smoothstep(.965,1.018+blur*.035,q);
  if(edge<.002)discard;
- float nz=sqrt(max(0.0,1.0-q*q)),thickness=clamp(nz,.05,1.0);
- vec3 normal=normalize(vec3(shapeP*.95,nz));
+ float nz=sqrt(max(0.0,1.0-q*q)),thickness=clamp(nz,.08,1.0);
+ vec3 normal=normalize(vec3(shapeP*.8,nz));
  vec2 rotated=vec2(normal.x*cos(vAngle)-normal.y*sin(vAngle),normal.x*sin(vAngle)+normal.y*cos(vAngle));
  normal=normalize(vec3(rotated,normal.z));
- vec3 l=normalize(vec3(-.48,.72,.69)),view=vec3(0,0,1),halfway=normalize(l+view);
- float diffuse=max(dot(normal,l),0.0),fresnel=pow(1.0-max(normal.z,0.0),3.0);
- float spec=pow(max(dot(normal,halfway),0.0),kind>1.5?36.0:57.0);
- vec3 through=texture2D(uNow,clamp((vUV+rotated*(kind>1.5?.021:.008)-.5)*uSourceCrop+.5,vec2(.002),vec2(.998))).rgb;
- // Beer-Lambert-inspired absorption, deep oxblood cores and restrained warm reflections.
- vec3 absorb=exp(-vec3(1.05,4.5,4.1)*thickness*1.6);
- vec3 base=vec3(.085,.004,.012)+vec3(.21,.018,.034)*diffuse;
- vec3 c=base*(.47+.53*thickness)+through*absorb*.35;
- c+=vec3(.73,.53,.38)*spec*(kind>1.5?.52:.70);
- c+=vec3(.27,.075,.09)*fresnel*.42;
- gl_FragColor=vec4(clamp(c,0.0,1.0),alpha*edge*mix(.48,.97,thickness));
+ vec3 l=normalize(vec3(-.48,.72,.69)),halfway=normalize(l+vec3(0,0,1));
+ float diffuse=max(dot(normal,l),0.0);
+ float spec=pow(max(dot(normal,halfway),0.0),92.0);
+ vec3 through=texture2D(uNow,clamp((vUV+rotated*.004-.5)*uSourceCrop+.5,vec2(.002),vec2(.998))).rgb;
+ // Thin dark red film, subtle illumination, no broad glossy highlight.
+ vec3 c=mix(vec3(.105,.006,.017),vec3(.32,.032,.052),diffuse*.68);
+ c+=through*vec3(.095,.013,.018)*(1.0-thickness);
+ c+=vec3(.35,.16,.12)*spec*.16;
+ gl_FragColor=vec4(clamp(c,0.0,1.0),alpha*edge*mix(.89,.99,thickness));
 }
 `;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -173,9 +194,9 @@ function createParticles(){
  // Small beads travel in one coherent diagonal direction. A few projected
  // intersections form a compact wet mark; no full-screen red wash.
  for(let i=0;i<210;i++){
-  const primary=i===0,secondary=i===1,contactCue=i<18||i%12===0;
+  const primary=i===0,secondary=i===1,contactCue=i<28||i%12===0;
   const along=r(),across=(r()+r()+r()-1.5)*.20;
-  const radius=primary?.046:secondary?.027:.006+Math.pow(r(),3.0)*.036;
+  const radius=primary?.031:secondary?.018:.0035+Math.pow(r(),3.8)*.017;
   const x=.58+(r()-.5)*.09,y=-.11+(r()-.5)*.09,z=2.85+r()*.42;
   let vx=-1.35-along*2.45+across,vy=.48+along*1.5+across*2.0,vz=-(1.4+r()*4.0),drag=1.2+r()*.65;
   // One compact emission envelope, with a short delayed scatter tail.
@@ -183,16 +204,17 @@ function createParticles(){
   let contact=Infinity;
   if(contactCue){
    const k=primary?.34:secondary?.57:Math.pow(r(),.85);
-   const j=primary?0:(r()+r()-1)*.075;
+   const j=primary?0:(r()+r()-1)*.18;
    const hitX=.64*(.49-k*.76+j),hitY=.64*(-.12+k*.35+j*.7);
    vz=-(7.1+r()*2.0);drag=.8+r()*.35;
    const path=(z-.64)/(-vz),arg=1-drag*path;
    if(arg>.05){
     contact=-Math.log(arg)/drag;
     vx=(hitX-x)/path;vy=(hitY-y+2.9*contact*contact)/path;
-    if(lens.length<22){
-     const size=primary?.058:secondary?.037:Math.min(.030,Math.max(.006,radius*.83/.64));
-     lens.push({x:hitX/.64,y:hitY/.64,size,angle:2.70+(r()-.5)*.34,stretch:primary?3.6:secondary?2.5:1.05+r()*.65,seed:r(),delay:delay+contact,slide:.007+r()*.022,shape:primary||secondary?3:2});
+    if(lens.length<34){
+     const streak=secondary||i%3===0;
+     const size=primary?.108:streak?(.016+r()*.021):Math.min(.013,Math.max(.0025,radius*.72/.64));
+     lens.push({x:hitX/.64,y:hitY/.64,size,angle:2.70+(r()-.5)*(streak?.78:.42),stretch:primary?1.75:streak?3.5+r()*2.7:1.25+r()*.95,seed:r(),delay:delay+contact,slide:.001+r()*.004,shape:primary?3:streak?4:2});
     }
    }
   }
@@ -259,12 +281,12 @@ function geometry(phase,f,age){
    const x=p.x+p.vx*d,y=p.y+p.vy*d-2.9*a*a;
    if(Math.abs(x)*1.6/z>3.4||Math.abs(y)*1.6/z>2.4)continue;
    const speed=Math.hypot(p.vx,p.vy,p.vz)*Math.exp(-p.drag*a),stretch=1.0+Math.min(2.6,speed*.21/(z*.32+.65));
-   list.push({x,y,z,r:p.size,stretch,angle:Math.atan2(p.vy-5.8*a,p.vx),seed:p.seed,alpha:Math.min(1,a*65)*(1-clamp((a-.85)/.53,0,1)),kind:1,blur:z<.75?.45:0})
+   list.push({x,y,z,r:p.size,stretch,angle:Math.atan2(p.vy-5.8*a,p.vx),seed:p.seed,alpha:Math.min(1,a*65)*(1-clamp((a-.85)/.53,0,1)),kind:1,blur:z<.75?.10:0})
   }
   for(let i=0;i<Math.floor(lens.length*(quality==='high'?1:.7));i++){
    const p=lens[i],a=age-p.delay;if(a<0)continue;
-   const grow=1-Math.exp(-a*32),y=p.y-p.slide*a*a;
-   list.push({x:p.x,y,z:1.0,r:p.size*(.70+.30*grow),stretch:p.stretch+.10*a,angle:p.angle,seed:p.seed,alpha:grow*(1-.12*clamp((a-1.1)/.6,0,1)),kind:p.shape||2,blur:.06})
+   const grow=1-Math.exp(-a*85),y=p.y-p.slide*a*a;
+   list.push({x:p.x,y,z:1.0,r:p.size*(.96+.04*grow),stretch:p.stretch,angle:p.angle,seed:p.seed,alpha:grow*(1-.12*clamp((a-1.1)/.6,0,1)),kind:p.shape||2,blur:.06})
   }
  }
  list.sort((a,b)=>(a.kind>=2)!==(b.kind>=2)?(a.kind>=2?1:-1):b.z-a.z);

@@ -99,3 +99,11 @@ body[data-motion=off] .page-scenery{transform:none}
 #intro[data-phase=impact] .impact-bead{animation:impactBead .18s ease-out both;animation-delay:var(--drop-delay,0ms)}
 @keyframes impactStreak{from{opacity:0;transform:translate(26px,14px)}to{opacity:1;transform:none}}
 @keyframes impactBead{from{opacity:0}to{opacity:1}}
+
+/* Crisp splatter edges and an almost instantaneous onset, without swelling. */
+#bloodmark{filter:drop-shadow(0 1px 2px #26051044);image-rendering:auto}
+#intro[data-phase=impact]:not([data-regression-renderer=gpu]) #bloodmark{animation:sharpImpact 2.1s linear both}
+@keyframes sharpImpact{0%{opacity:0;transform:translate(6px,3px)}2.5%{opacity:1;transform:none}86%{opacity:1;transform:none}100%{opacity:.85;transform:none}}
+#intro[data-phase=impact] .impact-streak{animation:sharpStreak .07s ease-out both}
+#intro[data-phase=impact] .impact-bead{animation:impactBead .065s ease-out both;animation-delay:var(--drop-delay,0ms)}
+@keyframes sharpStreak{from{opacity:0;transform:translate(5px,2px)}to{opacity:1;transform:none}}

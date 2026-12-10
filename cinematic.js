@@ -28,15 +28,26 @@ function cathedral(){
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#352e38"/><stop offset=".6" stop-color="#897761"/><stop offset="1" stop-color="#c1a374"/></linearGradient><linearGradient id="floor" x2="0" y2="1"><stop stop-color="#a38b66"/><stop offset="1" stop-color="#29222b"/></linearGradient><linearGradient id="col"><stop stop-color="#342c30"/><stop offset=".44" stop-color="#9a8567"/><stop offset=".76" stop-color="#78634d"/><stop offset="1" stop-color="#332b30"/></linearGradient><radialGradient id="sun"><stop stop-color="#fff0ba"/><stop offset=".12" stop-color="#f3d99a" stop-opacity=".95"/><stop offset="1" stop-color="#e1b866" stop-opacity="0"/></radialGradient><linearGradient id="beam" x2="0" y2="1"><stop stop-color="#f6d698" stop-opacity=".36"/><stop offset="1" stop-color="#f6d698" stop-opacity="0"/></linearGradient><radialGradient id="shade"><stop offset=".3" stop-color="#100b16" stop-opacity="0"/><stop offset="1" stop-color="#0c0913" stop-opacity=".75"/></radialGradient><filter id="stonegrain"><feTurbulence type="fractalNoise" baseFrequency=".13" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs><path d="M0 0H1600V900H0Z" fill="url(#sky)"/><path d="M0 900V0H1600V900L1140 470V270Q800 -100 460 270V470Z" fill="#372f36"/><path d="M460 470V270Q800 -100 1140 270V470" fill="none" stroke="#ac9675" stroke-width="12"/><path d="M510 470V275Q800 -35 1090 275V470" fill="none" stroke="#68594c" stroke-width="5"/><path d="M655 470V300Q800 100 945 300V470Z" fill="#322a31" stroke="#b19870" stroke-width="5"/><path d="M680 470V305Q800 147 920 305V470Z" fill="#e0c084" opacity=".37"/><circle cx="800" cy="329" r="70" fill="#53443e" stroke="#d0b27c" stroke-width="3"/><circle cx="800" cy="329" r="62" fill="none" stroke="#cfb17d"/><g stroke="#d7bf89" fill="none">'+ornament+'<path d="M800 267L854 360H746Z M800 391L746 298H854Z"/></g><circle cx="800" cy="329" r="36" fill="#f9dca0" opacity=".8"/><path d="M790 470V265M810 470V265M680 394H920" stroke="#574737" stroke-width="6" opacity=".75"/><path d="M0 900L460 470H1140L1600 900Z" fill="url(#floor)"/><g stroke="#c3a773" opacity=".25" fill="none">'+floor+'</g><g>'+v.reverse().join('')+'</g><path d="M770 304L350 900H1240L830 304Z" fill="url(#beam)"/><circle cx="800" cy="330" r="405" fill="url(#sun)" opacity=".36"/><g fill="#ffedbb">'+dust+'</g><rect width="1600" height="900" filter="url(#stonegrain)" opacity=".08" style="mix-blend-mode:overlay"/><rect width="1600" height="900" fill="url(#shade)"/></svg>'
 }
 function splatter(){
- // Fallback follows the same compact diagonal composition as the GPU effect.
+ // Sharp, asymmetric original-style silhouette with thin angular streaks.
  const r=random(91),parts=[];
- parts.push('<defs><linearGradient id="wet-streak" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8d2437"/><stop offset=".42" stop-color="#4c0819"/><stop offset="1" stop-color="#270610"/></linearGradient><radialGradient id="wet-bead" cx=".28" cy=".21" r=".90"><stop stop-color="#a64647"/><stop offset=".15" stop-color="#7e172c"/><stop offset=".68" stop-color="#4d0b1d"/><stop offset="1" stop-color="#290712"/></radialGradient></defs>');
- parts.push('<g class="impact-streak"><path d="M966 488 C942 478 919 467 895 450 L850 419 C839 411 829 407 823 409 C817 414 822 420 835 429 L868 456 C884 468 906 479 927 485 C943 490 951 494 966 488Z" fill="url(#wet-streak)" opacity=".94"/><path d="M835 418Q865 440 900 455Q916 462 937 470" fill="none" stroke="#bb5b57" stroke-width="1.4" opacity=".44"/><path d="M988 500Q958 489 949 484Q956 481 969 487Z" fill="#5a0d20" opacity=".86"/></g>');
- for(let i=0;i<53;i++){
-  const a=Math.pow(r(),.75),spread=(r()+r()+r()-1.5)*(10+65*a),x=1005-282*a+spread*.43,y=513-145*a+spread;
-  const size=.8+Math.pow(r(),2.7)*7.8,stretch=1.1+r()*.95;
-  const tx=x.toFixed(2),ty=y.toFixed(2);
-  parts.push('<ellipse class="impact-bead" style="--drop-delay:'+Math.round(35+r()*140)+'ms" cx="'+tx+'" cy="'+ty+'" rx="'+(size*stretch).toFixed(2)+'" ry="'+size.toFixed(2)+'" transform="rotate(27 '+tx+' '+ty+')" fill="url(#wet-bead)" opacity="'+(.55+r()*.4).toFixed(2)+'"/>')
+ parts.push('<defs><linearGradient id="wet-streak" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#781326"/><stop offset=".55" stop-color="#530919"/><stop offset="1" stop-color="#350710"/></linearGradient></defs>');
+ const cx=947,cy=477;let outline='';
+ for(let i=0;i<120;i++){
+  const t=i*Math.PI*2/120,spike=i%13===0?42+r()*85:i%7===0?14+r()*30:0;
+  const rr=13+r()*10+spike,xx=cx+Math.cos(t)*rr*1.35,yy=cy+Math.sin(t)*rr*.76;
+  outline+=(i?'L':'M')+xx.toFixed(1)+' '+yy.toFixed(1);
+ }
+ parts.push('<g class="impact-streak"><path d="'+outline+'Z" fill="url(#wet-streak)" opacity=".98"/>');
+ for(let i=0;i<21;i++){
+  const t=3.64+(r()+r()-1)*1.32,len=35+Math.pow(r(),.64)*245,dx=Math.cos(t),dy=Math.sin(t),w=.65+r()*3.0;
+  const x=cx+dx*len,y=cy+dy*len,mx=cx+dx*len*.35,my=cy+dy*len*.35;
+  parts.push('<path d="M'+(cx+dy*w).toFixed(1)+' '+(cy-dx*w).toFixed(1)+'L'+(mx+dy*w*.67).toFixed(1)+' '+(my-dx*w*.67).toFixed(1)+'L'+x.toFixed(1)+' '+y.toFixed(1)+'L'+(mx-dy*w*.24).toFixed(1)+' '+(my+dx*w*.24).toFixed(1)+'L'+(cx-dy*w).toFixed(1)+' '+(cy+dx*w).toFixed(1)+'Z" fill="#5e0d1e" opacity="'+(.65+r()*.33).toFixed(2)+'"/>');
+ }
+ parts.push('</g>');
+ for(let i=0;i<116;i++){
+  const t=3.64+(r()+r()-1)*1.48,len=18+Math.pow(r(),.75)*365,x=cx+Math.cos(t)*len,y=cy+Math.sin(t)*len,rr=.45+Math.pow(r(),3.7)*3.4;
+  const dx=Math.cos(t),dy=Math.sin(t),s=1.4+r()*2.5;
+  parts.push('<path class="impact-bead" style="--drop-delay:'+Math.round(r()*85)+'ms" d="M'+(x+dx*rr*s).toFixed(2)+' '+(y+dy*rr*s).toFixed(2)+'L'+(x-dy*rr).toFixed(2)+' '+(y+dx*rr).toFixed(2)+'L'+(x-dx*rr*.8).toFixed(2)+' '+(y-dy*rr*.8).toFixed(2)+'L'+(x+dy*rr*.75).toFixed(2)+' '+(y-dx*rr*.75).toFixed(2)+'Z" fill="'+(i%5===0?'#8b1c2f':'#590b1e')+'" opacity="'+(.62+r()*.36).toFixed(2)+'"/>');
  }
  return '<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+parts.join('')+'</svg>'
 }
